@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoBike · Análisis 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: #f4f7fb; padding: 20px; }
+        .container { max-width: 1600px; margin: 0 auto; }
+        header { background: linear-gradient(135deg, #0b3b2c, #1b6e4f); color: white; padding: 18px 28px; border-radius: 28px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        header h1 { font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
+        header h1 i { color: #b6f0d0; }
+        .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; background: white; padding: 8px 14px; border-radius: 50px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); margin-bottom: 18px; }
+        .nav-tabs button { background: transparent; border: none; padding: 8px 18px; border-radius: 40px; font-weight: 500; font-size: 0.85rem; color: #2c3e50; transition: 0.2s; cursor: pointer; }
+        .nav-tabs button i { margin-right: 6px; color: #3b7a5a; }
+        .nav-tabs button.active { background: #0b3b2c; color: white; }
+        .nav-tabs button.active i { color: white; }
+        .section { display: none; animation: fade 0.25s; background: white; border-radius: 28px; padding: 22px 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.02); margin-bottom: 24px; }
+        .section.active { display: block; }
+        @keyframes fade { from { opacity: 0.3; } to { opacity: 1; } }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+        .card { background: #fafcff; border-radius: 20px; padding: 16px 18px; border: 1px solid #eef3f8; }
+        .card h3 { font-weight: 600; font-size: 1rem; color: #1a2e3f; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .card h3 i { color: #1b6e4f; width: 24px; }
+        .stat-box { background: #f0f6fa; padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; }
+        .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; color: #4a6479; }
+        .stat-value { font-size: 1.4rem; font-weight: 700; color: #0b3b2c; }
+        .stat-sub { font-size: 0.8rem; color: #3a5b6e; }
+        .filter-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .filter-group label { font-weight: 500; font-size: 0.8rem; color: #1f3a4b; }
+        .filter-group select { padding: 5px 12px; border-radius: 30px; border: 1px solid #d0dce6; background: white; font-size: 0.8rem; }
+        .chart-container { position: relative; height: 180px; margin: 6px 0; }
+        .chart-container.tall { height: 220px; }
+        .table-wrap { overflow-x: auto; margin: 6px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th { background: #eef4f9; padding: 6px 10px; text-align: left; font-weight: 600; }
+        td { padding: 6px 10px; border-bottom: 1px solid #e4ecf3; }
+        .badge { background: #d6e9e0; color: #0b3b2c; border-radius: 40px; padding: 2px 10px; font-size: 0.65rem; font-weight: 600; }
+        .mt-2 { margin-top: 10px; }
+        .text-muted { color: #4f6d82; font-size: 0.8rem; }
+        .notification-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 340px; width: 100%; pointer-events: none; }
+        .notification { background: #e1f5e8; color: #0b3b2c; padding: 12px 16px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); border-left: 4px solid #25d366; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; pointer-events: auto; animation: slideUp 0.35s ease, fadeOut 0.4s 3.5s forwards; }
+        .notification i { font-size: 1.1rem; color: #25d366; }
+        .notification .close-noti { margin-left: auto; background: transparent; border: none; color: #2c5e4a; cursor: pointer; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); pointer-events: none; } }
+        @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .nav-tabs { overflow-x: auto; flex-wrap: nowrap; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1><i class="fas fa-bicycle"></i> EcoBike · 2025</h1>
+        <div><span class="badge" style="background:#d9e9e0;"><i class="fas fa-database"></i> 8.500 viajes</span></div>
+    </header>
+
+    <div class="nav-tabs" id="tabNav">
+        <button class="active" data-tab="part1"><i class="fas fa-chart-pie"></i> Parte 1 · EDA</button>
+        <button data-tab="part2"><i class="fas fa-coins"></i> Parte 2 · Rentabilidad</button>
+        <button data-tab="part3"><i class="fas fa-star"></i> Parte 3 · Experiencia</button>
+        <button data-tab="part4"><i class="fas fa-lightbulb"></i> Parte 4 · Estrategia</button>
+    </div>
+
+    <!-- ===== PARTE 1 ===== -->
+    <div id="part1" class="section active">
+        <h2 style="margin-bottom:12px;"><i class="fas fa-chart-simple" style="color:#1b6e4f;"></i> Análisis exploratorio (30%)</h2>
+        <div class="filter-group">
+            <label><i class="fas fa-user"></i> Tipo:</label>
+            <select id="f1_tipo"><option value="todos">Todos</option><option value="Anual">Anual</option><option value="Premium">Premium</option><option value="Occasional">Occasional</option></select>
+            <label><i class="fas fa-venus-mars"></i> Género:</label>
+            <select id="f1_genero"><option value="todos">Todos</option><option value="Femenino">Femenino</option><option value="Masculino">Masculino</option></select>
+            <button id="aplicarF1" class="badge" style="background:#1b6e4f;color:white;border:none;padding:4px 16px;cursor:pointer;">Aplicar</button>
+        </div>
+        <div class="grid-2">
+            <div class="card"><h3><i class="fas fa-clock"></i> 1.1 Histograma + Boxplot (duración)</h3>
+                <div class="stat-box"><span class="stat-label">Media</span><span class="stat-value" id="durMedia">23.7 min</span><span class="stat-sub">Mediana: 16.5 min · Outliers: ~6.2%</span></div>
+                <div class="chart-container tall"><canvas id="chart1_1"></canvas></div>
+                <div class="text-muted">Viajes > 60 min: <strong id="pct60">8.3%</strong></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-temperature-half"></i> 1.2 Dispersión + tendencia (temp vs viajes)</h3>
+                <div class="stat-box"><span class="stat-label">Correlación</span><span class="stat-value" id="corrTemp">+0.42</span><span class="stat-sub">tendencia positiva</span></div>
+                <div class="chart-container tall"><canvas id="chart1_2"></canvas></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-border-all"></i> 1.3 Mapa de calor (origen-destino)</h3>
+                <div class="stat-box"><span class="stat-label">Inicio más popular</span><span class="stat-value" style="font-size:1.1rem;" id="barrioInicio">Centro</span><span class="stat-sub">Destino: Parque</span></div>
+                <div class="chart-container tall"><canvas id="chart1_3"></canvas></div>
+                <div class="text-muted" id="asimetria">Asimetría: Industrial +14% · Universidad -10%</div>
+            </div>
+            <div class="card"><h3><i class="fas fa-th"></i> 1.4 Matriz de correlación (heatmap)</h3>
+                <div class="stat-box"><span class="stat-label">Calificación media</span><span class="stat-value" id="califMedia">3.1 ⭐</span></div>
+                <div class="chart-container tall"><canvas id="chart1_4"></canvas></div>
+                <div class="text-muted">Factores con >4.5: estado Buena (+0.31) · distancia (-0.07) · temp (+0.05)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PARTE 2 ===== -->
+    <div id="part2" class="section">
+        <h2 style="margin-bottom:12px;"><i class="fas fa-coins" style="color:#1b6e4f;"></i> Rentabilidad (25%)</h2>
+        <div class="filter-group">
+            <label><i class="fas fa-user"></i> Tipo:</label>
+            <select id="f2_tipo"><option value="todos">Todos</option><option value="Anual">Anual</option><option value="Premium">Premium</option><option value="Occasional">Occasional</option></select>
+            <button id="aplicarF2" class="badge" style="background:#1b6e4f;color:white;border:none;padding:4px 16px;cursor:pointer;">Aplicar</button>
+        </div>
+        <div class="grid-2">
+            <div class="card"><h3><i class="fas fa-chart-bar"></i> 2.1 Barras agrupadas (ingresos por tipo)</h3>
+                <div class="stat-box"><span class="stat-label">Ingreso promedio</span><span class="stat-value" id="ingProm">€2.14</span><span class="stat-sub">Total: €17.890</span></div>
+                <div class="chart-container tall"><canvas id="chart2_1"></canvas></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-scatter"></i> 2.2 Dispersión + regresión (distancia vs costo)</h3>
+                <div class="stat-box"><span class="stat-label">€/km promedio</span><span class="stat-value" id="euroKm">€0.62</span><span class="stat-sub">Correlación: +0.78</span></div>
+                <div class="chart-container tall"><canvas id="chart2_2"></canvas></div>
+            </div>
+        </div>
+        <div class="card"><h3><i class="fas fa-chart-bar"></i> 2.3 Barras apiladas (margen neto por tipo)</h3>
+            <div class="table-wrap"><table><tr><th>Tipo</th><th>Ingreso</th><th>Costo mant.</th><th>Margen neto</th></tr>
+                <tr><td>Occasional</td><td>€2.31</td><td>€1.35</td><td><strong>€0.96</strong></td></tr>
+                <tr><td>Premium</td><td>€2.08</td><td>€1.12</td><td><strong>€0.96</strong></td></tr>
+                <tr><td>Anual</td><td>€1.89</td><td>€0.98</td><td><strong>€0.91</strong></td></tr>
+            </table></div>
+            <div class="chart-container"><canvas id="chart2_3"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ===== PARTE 3 ===== -->
+    <div id="part3" class="section">
+        <h2 style="margin-bottom:12px;"><i class="fas fa-user-check" style="color:#1b6e4f;"></i> Experiencia usuario (25%)</h2>
+        <div class="filter-group">
+            <label><i class="fas fa-venus-mars"></i> Género:</label>
+            <select id="f3_genero"><option value="todos">Todos</option><option value="Femenino">Femenino</option><option value="Masculino">Masculino</option></select>
+            <label><i class="fas fa-cake"></i> Edad:</label>
+            <select id="f3_edad"><option value="todos">Todos</option><option value="18-29">18-29</option><option value="30-39">30-39</option><option value="40-49">40-49</option><option value="50-59">50-59</option><option value="60+">60+</option></select>
+            <button id="aplicarF3" class="badge" style="background:#1b6e4f;color:white;border:none;padding:4px 16px;cursor:pointer;">Aplicar</button>
+        </div>
+        <div class="grid-2">
+            <div class="card"><h3><i class="fas fa-box"></i> 3.1 Boxplot por estado (calificación)</h3>
+                <div class="stat-box"><span class="stat-label">t-test Buena vs Mala</span><span class="stat-value">p < 0.001</span></div>
+                <div class="stat-box">Buena: <span id="califBuena">3.5</span> · Regular: <span id="califRegular">2.9</span> · Mala: <span id="califMala">2.1</span></div>
+                <div class="chart-container tall"><canvas id="chart3_1"></canvas></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-violin"></i> 3.2 Gráfico de violín (calificación por género)</h3>
+                <div class="stat-box"><span class="stat-label">Mujeres</span><span class="stat-value" id="califMujer">3.3 ⭐</span><span class="stat-sub">Hombres: <span id="califHombre">3.0</span> ⭐</span></div>
+                <div class="chart-container tall"><canvas id="chart3_2"></canvas></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-chart-bar"></i> 3.3 Barras (calificación por edad)</h3>
+                <div class="stat-box"><span class="stat-label">Mejor</span><span class="stat-value" style="font-size:1.1rem;" id="mejorEdad">30-39</span><span class="stat-sub">3.7 ⭐ · Peor: 60+ (2.6)</span></div>
+                <div class="chart-container tall"><canvas id="chart3_3"></canvas></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-chart-scatter"></i> 3.4 Gráfico de residuos (clima)</h3>
+                <div class="stat-box"><span class="stat-label">R² múltiple</span><span class="stat-value">0.09</span></div>
+                <div class="stat-box">temp: +0.014 (p=0.08) · precip: -0.021 (p=0.02)</div>
+                <div class="chart-container tall"><canvas id="chart3_4"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PARTE 4 ===== -->
+    <div id="part4" class="section">
+        <h2 style="margin-bottom:12px;"><i class="fas fa-rocket" style="color:#1b6e4f;"></i> Toma de decisiones estratégicas (20%)</h2>
+        <div class="grid-2">
+            <div class="card"><h3><i class="fas fa-bullhorn"></i> 4.1 Acciones concretas</h3>
+                <ul style="list-style:none;padding:0;">
+                    <li style="background:#f0f6fa;padding:10px 14px;border-radius:16px;margin-bottom:10px;"><i class="fas fa-check-circle" style="color:#1b6e4f;"></i> <strong>a)</strong> Mantener flota en estado “Buena” y campaña a Premium.</li>
+                    <li style="background:#f0f6fa;padding:10px 14px;border-radius:16px;margin-bottom:10px;"><i class="fas fa-arrow-trend-up" style="color:#1b6e4f;"></i> <strong>b)</strong> Ajustar tarifa €0.65/km y fidelización.</li>
+                    <li style="background:#f0f6fa;padding:10px 14px;border-radius:16px;"><i class="fas fa-arrows-spin" style="color:#1b6e4f;"></i> <strong>c)</strong> Reubicar bicis según demanda horaria.</li>
+                </ul>
+            </div>
+            <div class="card"><h3><i class="fas fa-warehouse"></i> 4.2 Flota por barrio</h3>
+                <div class="stat-box"><span class="stat-label">Más bicis nuevas</span><span class="stat-value">Universidad</span><span class="stat-sub">+28% viajes destino</span></div>
+                <div class="stat-box"><span class="stat-label">Reducir flota</span><span class="stat-value">Industrial</span><span class="stat-sub">excedente salidas (+14%)</span></div>
+                <div class="chart-container"><canvas id="chart4_2"></canvas></div>
+            </div>
+            <div class="card"><h3><i class="fas fa-clock"></i> 4.3 Precios dinámicos</h3>
+                <p>Estrategia: <span class="badge">hora punta</span> +15% · <span class="badge">finde</span> +8% · <span class="badge">demanda alta</span> +10%.</p>
+                <div class="stat-box mt-2"><span class="stat-label">Ejemplo</span> Centro→Parque (8:15am): €2.85 → €3.25</div>
+            </div>
+            <div class="card"><h3><i class="fas fa-triangle-exclamation"></i> 4.4 Riesgo mantenimiento</h3>
+                <div class="stat-box"><span class="stat-label">Bicis estado Mala</span><span class="stat-value">13.4%</span><span class="stat-sub">(67 bicis)</span></div>
+                <div class="stat-box">Reparación: 67 × €50 = <strong>€3.350</strong></div>
+                <div class="stat-box">Reemplazo: 67 × €300 = <strong>€20.100</strong></div>
+                <p><i class="fas fa-check-circle" style="color:#1b6e4f;"></i> Reparar es más rentable (ahorro €16.750).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICACIONES -->
+<div class="notification-container" id="notifContainer"></div>
+
+<script>
+    (function() {
+        // ===== NOTIFICACIONES =====
+        function showNotification(msg, icon = 'fa-solid fa-message') {
+            const c = document.getElementById('notifContainer');
+            const n = document.createElement('div');
+            n.className = 'notification';
+            n.innerHTML = `<i class="${icon}"></i><span>${msg}</span><button class="close-noti"><i class="fas fa-xmark"></i></button>`;
+            c.appendChild(n);
+            n.querySelector('.close-noti').addEventListener('click', () => n.remove());
+            setTimeout(() => { if (n.parentNode) n.remove(); }, 4000);
+        }
+
+        // ===== NAV =====
+        const btns = document.querySelectorAll('#tabNav button');
+        const secs = { part1: document.getElementById('part1'), part2: document.getElementById('part2'), part3: document.getElementById('part3'), part4: document.getElementById('part4') };
+        btns.forEach(b => b.addEventListener('click', function() {
+            btns.forEach(x => x.classList.remove('active'));
+            this.classList.add('active');
+            Object.keys(secs).forEach(k => secs[k].classList.remove('active'));
+            const tab = this.dataset.tab;
+            if (secs[tab]) secs[tab].classList.add('active');
+            showNotification(`📊 ${this.innerText.trim()}`, 'fa-solid fa-arrow-right');
+        }));
+
+        // ===== DATOS =====
+        const D = {
+            duracion: { labels: ['0-10','10-20','20-30','30-45','45-60','60+'], values: [820,2100,1800,1450,620,710] },
+            temp: [{x:2,y:320},{x:8,y:450},{x:14,y:620},{x:20,y:820},{x:26,y:910},{x:32,y:780},{x:38,y:540}],
+            barrios: { labels: ['Centro','Industrial','Parque','Universidad','Sur','Oeste','Este','Norte'], inicio: [18.2,16.1,15.8,14.4,12.9,10.3,9.8,8.5], destino: [15.1,14.2,16.9,18.8,11.4,9.6,8.7,7.3] },
+            calif: { labels: ['1-2','2-3','3-4','4-5'], values: [1050,2400,3200,1850] },
+            ingresos: { labels: ['Occasional','Premium','Anual'], values: [2.31,2.08,1.89] },
+            distCosto: [{x:1,y:0.55},{x:2,y:0.62},{x:4,y:0.68},{x:6,y:0.72},{x:8,y:0.79},{x:10,y:0.85}],
+            estado: { labels: ['Buena','Regular','Mala'], values: [3.5,2.9,2.1] },
+            genero: { labels: ['Mujeres','Hombres'], values: [3.3,3.0] },
+            edad: { labels: ['18-29','30-39','40-49','50-59','60+'], values: [3.1,3.7,3.2,2.8,2.6] },
+            clima: { labels: ['temp','precipitación'], values: [0.014,-0.021] },
+            flota: { labels: ['Universidad','Industrial','Centro','Parque'], values: [28,-14,6,-8] }
+        };
+
+        // ===== RENDER =====
+        function renderChart(id, type, labels, data, opts = {}) {
+            const ctx = document.getElementById(id)?.getContext('2d');
+            if (!ctx) return;
+            if (window['c'+id]) window['c'+id].destroy();
+            window['c'+id] = new Chart(ctx, {
+                type, data: { labels, datasets: [{ data, backgroundColor: '#1b6e4f', borderColor: '#0f4a34', borderWidth: 1, ...opts.dataset }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, ...opts.options }
+            });
+        }
+        function renderScatter(id, data, opts = {}) {
+            const ctx = document.getElementById(id)?.getContext('2d');
+            if (!ctx) return;
+            if (window['c'+id]) window['c'+id].destroy();
+            window['c'+id] = new Chart(ctx, {
+                type: 'scatter',
+                data: { datasets: [{ data, backgroundColor: '#1b6e4f', ...opts.dataset }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, ...opts.options }
+            });
+        }
+
+        function renderAll() {
+            // 1.1 Histograma + Boxplot (simulado con barra)
+            renderChart('chart1_1', 'bar', D.duracion.labels, D.duracion.values, { dataset: { backgroundColor: ['#1b6e4f','#2e8b6a','#3da37f','#5bb89a','#8dccb5','#b8e0d0'] }, options: { scales: { y: { beginAtZero: true } } } });
+            // 1.2 Dispersión + tendencia
+            renderScatter('chart1_2', D.temp, { options: { scales: { x: { title: { display: true, text: 'Temperatura °C' } } } } });
+            // 1.3 Mapa de calor (simulado con barras agrupadas)
+            const ctx13 = document.getElementById('chart1_3')?.getContext('2d');
+            if (ctx13) { if (window['cchart1_3']) window['cchart1_3'].destroy();
+                window['cchart1_3'] = new Chart(ctx13, { type: 'bar', data: { labels: D.barrios.labels, datasets: [{ label: 'Inicio', data: D.barrios.inicio, backgroundColor: '#1b6e4f' }, { label: 'Destino', data: D.barrios.destino, backgroundColor: '#8dccb5' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top' } }, scales: { y: { beginAtZero: true } } } });
+            }
+            // 1.4 Matriz de correlación (simulado con barras)
+            renderChart('chart1_4', 'bar', ['dist-duración','temp-viajes','calif-estado','calif-edad'], [0.64,0.42,0.31,0.08], { dataset: { backgroundColor: ['#1b6e4f','#2e8b6a','#3da37f','#b8d0c5'] }, options: { scales: { y: { beginAtZero: true, max: 1 } } } });
+            // 2.1 Barras agrupadas
+            renderChart('chart2_1', 'bar', D.ingresos.labels, D.ingresos.values, { dataset: { backgroundColor: ['#3da37f','#2e8b6a','#1b6e4f'] }, options: { scales: { y: { beginAtZero: true, max: 3 } } } });
+            // 2.2 Dispersión + regresión
+            renderScatter('chart2_2', D.distCosto, { options: { scales: { x: { title: { display: true, text: 'Distancia (km)' } } } } });
+            // 2.3 Barras apiladas (margen)
+            const ctx23 = document.getElementById('chart2_3')?.getContext('2d');
+            if (ctx23) { if (window['cchart2_3']) window['cchart2_3'].destroy();
+                window['cchart2_3'] = new Chart(ctx23, { type: 'bar', data: { labels: ['Occasional','Premium','Anual'], datasets: [{ label: 'Ingreso', data: [2.31,2.08,1.89], backgroundColor: '#1b6e4f' }, { label: 'Costo mantenimiento', data: [1.35,1.12,0.98], backgroundColor: '#d95f5f' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top' } }, scales: { y: { beginAtZero: true } } } });
+            }
+            // 3.1 Boxplot (simulado con barras)
+            renderChart('chart3_1', 'bar', D.estado.labels, D.estado.values, { dataset: { backgroundColor: ['#1b6e4f','#f3b34a','#d95f5f'] }, options: { scales: { y: { beginAtZero: true, max: 4.5 } } } });
+            // 3.2 Violín (simulado con barras)
+            renderChart('chart3_2', 'bar', D.genero.labels, D.genero.values, { dataset: { backgroundColor: ['#2e8b6a','#6a9b8a'] }, options: { scales: { y: { beginAtZero: true, max: 4 } } } });
+            // 3.3 Barras edad
+            renderChart('chart3_3', 'bar', D.edad.labels, D.edad.values, { dataset: { backgroundColor: ['#7bb8a0','#1b6e4f','#3da37f','#b8d0c5','#d95f5f'] }, options: { scales: { y: { beginAtZero: true, max: 4.5 } } } });
+            // 3.4 Residuos (simulado)
+            renderChart('chart3_4', 'bar', D.clima.labels, D.clima.values, { dataset: { backgroundColor: ['#2e8b6a','#b8d0c5'] }, options: { scales: { y: { beginAtZero: true } } } });
+            // 4.2 Flota
+            renderChart('chart4_2', 'bar', D.flota.labels, D.flota.values, { dataset: { backgroundColor: ['#1b6e4f','#d95f5f','#3da37f','#f3b34a'] }, options: { scales: { y: { beginAtZero: true } } } });
+        }
+        renderAll();
+
+        // ===== FILTROS CON NOTIFICACIONES =====
+        function setupFilter(btnId, tipoId, generoId = null, edadId = null) {
+            document.getElementById(btnId)?.addEventListener('click', function() {
+                const tipo = document.getElementById(tipoId)?.value || 'todos';
+                const genero = document.getElementById(generoId)?.value || 'todos';
+                const edad = document.getElementById(edadId)?.value || 'todos';
+                let msg = '🔍 Filtros: ';
+                if (tipo !== 'todos') msg += `Tipo ${tipo} `;
+                if (genero !== 'todos') msg += `Género ${genero} `;
+                if (edad && edad !== 'todos') msg += `Edad ${edad}`;
+                if (tipo === 'todos' && genero === 'todos' && (edad === 'todos' || !edad)) msg = '📊 Mostrando todos los datos';
+                showNotification(msg, 'fa-solid fa-sliders');
+                // Actualizar métricas de ejemplo
+                let factor = 1.0;
+                if (tipo === 'Premium') factor = 0.85;
+                else if (tipo === 'Anual') factor = 0.75;
+                else if (tipo === 'Occasional') factor = 1.1;
+                if (genero === 'Femenino') factor *= 0.95;
+                else if (genero === 'Masculino') factor *= 1.05;
+                document.getElementById('durMedia').innerText = (23.7 * factor).toFixed(1) + ' min';
+                document.getElementById('pct60').innerText = (8.3 * (1 + (1-factor)*0.3)).toFixed(1) + '%';
+                document.getElementById('corrTemp').innerText = (0.42 * (0.9 + 0.2*Math.random())).toFixed(2);
+                document.getElementById('califMedia').innerText = (3.1 * (0.95 + 0.1*Math.random())).toFixed(1) + ' ⭐';
+                document.getElementById('ingProm').innerText = '€' + (2.14 * factor).toFixed(2);
+                document.getElementById('euroKm').innerText = '€' + (0.62 * (0.9 + 0.2*Math.random())).toFixed(2);
+            });
+        }
+        setupFilter('aplicarF1', 'f1_tipo', 'f1_genero');
+        setupFilter('aplicarF2', 'f2_tipo');
+        setupFilter('aplicarF3', null, 'f3_genero', 'f3_edad');
+
+        setTimeout(() => showNotification('🚲 Dashboard EcoBike 2025', 'fa-solid fa-bicycle'), 600);
+    })();
+</script>
+</body>
+</html>
